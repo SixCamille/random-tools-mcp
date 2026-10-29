@@ -1,0 +1,49 @@
+{
+  "get_rules": {
+    "description": "Retourne les règles détaillées d'un outil. OBLIGATOIRE : appeler get_rules('nomOutil') avant la première utilisation de chaque outil métier dans une conversation.",
+    "handler": "internal:get_rules",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "toolName": {
+          "type": "string",
+          "enum": ["get4chanCatalog", "get4chanPost"]
+        }
+      },
+      "required": ["toolName"],
+      "additionalProperties": false
+    }
+  },
+  "get4chanCatalog": {
+    "description": "Lit et réduit le catalogue public d'un board 4chan. OBLIGATOIRE : appeler get_rules('get4chanCatalog') avant la première utilisation.",
+    "file": "tools/4chan/get4chanCatalog.php",
+    "language": "php",
+    "rules": "tools/4chan/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "board": {"type": "string", "pattern": "^[a-z0-9]{1,12}$"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+        "query": {"type": "string", "minLength": 1, "maxLength": 120}
+      },
+      "required": ["board"],
+      "additionalProperties": false
+    }
+  },
+  "get4chanPost": {
+    "description": "Lit et réduit un thread public 4chan à partir de son identifiant. OBLIGATOIRE : appeler get_rules('get4chanPost') avant la première utilisation.",
+    "file": "tools/4chan/get4chanPost.php",
+    "language": "php",
+    "rules": "tools/4chan/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "board": {"type": "string", "pattern": "^[a-z0-9]{1,12}$"},
+        "threadId": {"type": "integer", "minimum": 1},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100}
+      },
+      "required": ["board", "threadId"],
+      "additionalProperties": false
+    }
+  }
+}

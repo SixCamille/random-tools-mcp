@@ -1,0 +1,22 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime output
+*.log
+logs/
+tmp/
+cache/
+
+# Tooling and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Language caches
+__pycache__/
+*.py[cod]
+node_modules/
+vendor/
