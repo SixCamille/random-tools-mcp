@@ -19,8 +19,20 @@ function check(bool $condition, string $message): void
 }
 
 $registry = loadToolRegistry();
-check(array_keys($registry) === ['get4chanCatalog', 'get4chanPost', 'get_rules'], 'registry order is deterministic');
-check(count(publicToolDefinitions($registry)) === 3, 'three tools are public');
+check(array_keys($registry) === [
+    'get4chanCatalog',
+    'get4chanPost',
+    'getTiaCrm',
+    'getTiaDossier',
+    'getTiaIndex',
+    'getTiaKitPiece',
+    'getTiaModule',
+    'getTiaModules',
+    'getTiaPlanning',
+    'getTiaSessions',
+    'get_rules',
+], 'registry order is deterministic');
+check(count(publicToolDefinitions($registry)) === 11, 'eleven tools are public');
 
 $errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board' => '../g']);
 check($errors !== [], 'unsafe board is rejected');
@@ -28,6 +40,23 @@ $errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board
 check($errors !== [], 'unknown argument is rejected');
 $errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board' => 'g', 'limit' => 2]);
 check($errors === [], 'valid catalog arguments are accepted');
+
+$validUuid = '123e4567-e89b-42d3-a456-426614174000';
+$errors = validateArguments($registry['getTiaDossier']['inputSchema'], ['dossierId' => '../secret']);
+check($errors !== [], 'unsafe TIA dossier id is rejected');
+$errors = validateArguments($registry['getTiaDossier']['inputSchema'], ['dossierId' => $validUuid]);
+check($errors === [], 'valid TIA dossier id is accepted');
+$errors = validateArguments($registry['getTiaKitPiece']['inputSchema'], ['piece' => '../../token']);
+check($errors !== [], 'unknown TIA kit piece is rejected');
+$errors = validateArguments($registry['getTiaModules']['inputSchema'], []);
+check($errors === [], 'empty arguments are accepted for a parameterless tool');
+
+foreach ($registry as $name => $definition) {
+    if ($name === 'get_rules') {
+        continue;
+    }
+    check(str_contains($definition['description'], "get_rules('{$name}')"), "{$name} requires get_rules");
+}
 
 $rules = callRegisteredTool('get_rules', ['toolName' => 'get4chanCatalog'], $registry);
 check($rules['isError'] === false, 'get_rules succeeds');
@@ -81,5 +110,23 @@ check($invalidTool['result']['isError'] === true, 'tool validation is returned a
 
 require_once __DIR__ . '/../tools/4chan/common.php';
 check(clean4chanText('<b>Hello</b><br>world') === "Hello\nworld", '4chan HTML is normalized');
+
+require_once __DIR__ . '/../tools/tia/common.php';
+$url = tiaBuildUrl('/planning', ['depuis' => '2026-11-01', 'cursor' => 'a b']);
+check($url === TIA_API_BASE . '/planning?depuis=2026-11-01&cursor=a%20b', 'TIA URL is fixed and query values are encoded');
+try {
+    tiaBuildUrl('/../../admin');
+    check(false, 'unsafe TIA path should throw');
+} catch (InvalidArgumentException) {
+    check(true, 'unsafe TIA path is rejected');
+}
+$normalized = normalizeTiaValue(['transcript' => str_repeat('x', 21000)]);
+check(str_ends_with($normalized['transcript'], '…[tronqué]'), 'long TIA transcript is bounded');
+try {
+    optionalTiaDate(['depuis' => '2026-02-29'], 'depuis');
+    check(false, 'invalid calendar date should throw');
+} catch (InvalidArgumentException) {
+    check(true, 'invalid TIA calendar date is rejected');
+}
 
 fwrite(STDOUT, "OK: {$tests} checks passed." . PHP_EOL);

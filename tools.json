@@ -7,7 +7,18 @@
       "properties": {
         "toolName": {
           "type": "string",
-          "enum": ["get4chanCatalog", "get4chanPost"]
+          "enum": [
+            "get4chanCatalog",
+            "get4chanPost",
+            "getTiaIndex",
+            "getTiaDossier",
+            "getTiaCrm",
+            "getTiaSessions",
+            "getTiaPlanning",
+            "getTiaModules",
+            "getTiaModule",
+            "getTiaKitPiece"
+          ]
         }
       },
       "required": ["toolName"],
@@ -43,6 +54,123 @@
         "limit": {"type": "integer", "minimum": 1, "maximum": 100}
       },
       "required": ["board", "threadId"],
+      "additionalProperties": false
+    }
+  },
+  "getTiaIndex": {
+    "description": "Liste les dossiers et apprenants assignés au formateur TIA. OBLIGATOIRE : appeler get_rules('getTiaIndex') avant la première utilisation.",
+    "file": "tools/tia/getTiaIndex.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+        "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+      },
+      "additionalProperties": false
+    }
+  },
+  "getTiaDossier": {
+    "description": "Lit le briefing, le programme, les progressions et les sessions d'un dossier TIA assigné. OBLIGATOIRE : appeler get_rules('getTiaDossier') avant la première utilisation.",
+    "file": "tools/tia/getTiaDossier.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dossierId": {"type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"}
+      },
+      "required": ["dossierId"],
+      "additionalProperties": false
+    }
+  },
+  "getTiaCrm": {
+    "description": "Lit les appels de vente et messages CRM associés à un dossier TIA assigné. OBLIGATOIRE : appeler get_rules('getTiaCrm') avant la première utilisation.",
+    "file": "tools/tia/getTiaCrm.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dossierId": {"type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},
+        "appels": {"type": "integer", "minimum": 1, "maximum": 100},
+        "messages": {"type": "integer", "minimum": 1, "maximum": 200}
+      },
+      "required": ["dossierId"],
+      "additionalProperties": false
+    }
+  },
+  "getTiaSessions": {
+    "description": "Lit les séances enregistrées et comptes-rendus d'un dossier TIA assigné. OBLIGATOIRE : appeler get_rules('getTiaSessions') avant la première utilisation.",
+    "file": "tools/tia/getTiaSessions.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dossierId": {"type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+        "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+      },
+      "required": ["dossierId"],
+      "additionalProperties": false
+    }
+  },
+  "getTiaPlanning": {
+    "description": "Lit le planning paginé du formateur TIA à partir d'une date facultative. OBLIGATOIRE : appeler get_rules('getTiaPlanning') avant la première utilisation.",
+    "file": "tools/tia/getTiaPlanning.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "depuis": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+        "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+      },
+      "additionalProperties": false
+    }
+  },
+  "getTiaModules": {
+    "description": "Liste la bibliothèque des modules e-learning TIA. OBLIGATOIRE : appeler get_rules('getTiaModules') avant la première utilisation.",
+    "file": "tools/tia/getTiaModules.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "getTiaModule": {
+    "description": "Lit les leçons, transcripts et guides d'un module e-learning TIA. OBLIGATOIRE : appeler get_rules('getTiaModule') avant la première utilisation.",
+    "file": "tools/tia/getTiaModule.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "moduleId": {"type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"}
+      },
+      "required": ["moduleId"],
+      "additionalProperties": false
+    }
+  },
+  "getTiaKitPiece": {
+    "description": "Récupère une pièce explicitement autorisée du kit de génération de slides TIA. OBLIGATOIRE : appeler get_rules('getTiaKitPiece') avant la première utilisation.",
+    "file": "tools/tia/getTiaKitPiece.php",
+    "language": "php",
+    "rules": "tools/tia/rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "piece": {
+          "type": "string",
+          "enum": ["deroule-seance", "skill-slides", "lib-slides-python", "exemple-deck", "verif-slides", "illustrer-facultatif"]
+        }
+      },
+      "required": ["piece"],
       "additionalProperties": false
     }
   }

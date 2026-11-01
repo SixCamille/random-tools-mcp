@@ -1,6 +1,6 @@
 # Random Tools MCP
 
-Serveur MCP minimaliste en PHP natif pour exposer des micro-outils autonomes écrits en PHP, Python ou Node.js. La V1 fournit un registre déclaratif, un dispatcher sans shell arbitraire, des règles chargées à la demande et deux outils de lecture 4chan.
+Serveur MCP minimaliste en PHP natif pour exposer des micro-outils autonomes écrits en PHP, Python ou Node.js. Le dépôt fournit un registre déclaratif, un dispatcher sans shell arbitraire, des règles chargées à la demande, deux outils de lecture 4chan et des outils de lecture de l'API formateur TIA.
 
 ## Prérequis
 
@@ -45,6 +45,10 @@ Lister les outils suit le même format avec `Mcp-Method: tools/list`. Pour `tool
 5. Ajouter les tests et exécuter `php tests/run.php`.
 
 Le serveur n'accepte que les langages connus et vérifie que les chemins restent dans le dépôt. Les arguments ne servent jamais à composer une commande ou une destination réseau.
+
+## API formateur TIA
+
+Les outils TIA sont isolés sous `tools/tia/`. Ils utilisent une base HTTPS fixée dans le code et lisent `TIA_FORMATEUR_TOKEN` depuis l'environnement. Leur référence fonctionnelle se trouve dans `docs/tia-formateur-api.md`; aucune donnée apprenant ni aucun secret ne doit être ajouté au dépôt.
 
 ## Authentification
 

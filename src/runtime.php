@@ -80,7 +80,7 @@ function publicToolDefinitions(array $registry): array
 
 function validateArguments(array $schema, mixed $arguments): array
 {
-    if (!is_array($arguments) || array_is_list($arguments)) {
+    if (!is_array($arguments) || ($arguments !== [] && array_is_list($arguments))) {
         return ['Arguments must be a JSON object.'];
     }
 
