@@ -8,6 +8,7 @@
 logs/
 tmp/
 cache/
+storage/
 
 # Tooling and operating systems
 .idea/

@@ -17,11 +17,42 @@
             "getTiaPlanning",
             "getTiaModules",
             "getTiaModule",
-            "getTiaKitPiece"
+            "getTiaKitPiece",
+            "listImages",
+            "uploadImage"
           ]
         }
       },
       "required": ["toolName"],
+      "additionalProperties": false
+    }
+  },
+  "listImages": {
+    "description": "Liste de façon paginée les images stockées et leurs URL publiques. OBLIGATOIRE : appeler get_rules('listImages') avant la première utilisation.",
+    "file": "tools/image/listImages.php",
+    "language": "php",
+    "rules": "tools/image/list-rules.md",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+        "cursor": {"type": "string", "pattern": "^[a-f0-9]{32}\\.(gif|jpg|png|webp|avif)$"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "uploadImage": {
+    "description": "Héberge les octets originaux d'une image et retourne son URL publique sans redimensionnement ni réencodage. OBLIGATOIRE : appeler get_rules('uploadImage') avant la première utilisation.",
+    "file": "tools/image/uploadImage.php",
+    "language": "php",
+    "rules": "tools/image/rules.md",
+    "readOnly": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "data": {"type": "string", "minLength": 4, "maxLength": 27962064}
+      },
+      "required": ["data"],
       "additionalProperties": false
     }
   },

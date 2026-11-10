@@ -1,6 +1,6 @@
 # Random Tools MCP
 
-Serveur MCP minimaliste en PHP natif pour exposer des micro-outils autonomes écrits en PHP, Python ou Node.js. Le dépôt fournit un registre déclaratif, un dispatcher sans shell arbitraire, des règles chargées à la demande, deux outils de lecture 4chan et des outils de lecture de l'API formateur TIA.
+Serveur MCP minimaliste en PHP natif pour exposer des micro-outils autonomes écrits en PHP, Python ou Node.js. Le dépôt fournit un registre déclaratif, un dispatcher sans shell arbitraire, des règles chargées à la demande, deux outils de lecture 4chan, des outils de lecture de l'API formateur TIA et un hébergeur d'images originales.
 
 ## Prérequis
 
@@ -45,6 +45,12 @@ Lister les outils suit le même format avec `Mcp-Method: tools/list`. Pour `tool
 5. Ajouter les tests et exécuter `php tests/run.php`.
 
 Le serveur n'accepte que les langages connus et vérifie que les chemins restent dans le dépôt. Les arguments ne servent jamais à composer une commande ou une destination réseau.
+
+## Héberger une image sans perte
+
+`uploadImage` accepte les octets originaux encodés en base64 (ou une data URL), les valide comme GIF, JPEG, PNG, WebP ou AVIF, puis les écrit sans transformation. Il retourne une URL publique imprévisible et l'empreinte SHA-256 des octets. `listImages` parcourt ce même stockage par pages de 1 à 100 éléments et retourne les URL, types, tailles et dates de stockage. Configurez `RANDOM_TOOLS_PUBLIC_BASE_URL` avec l'origine HTTPS publique du serveur et montez `RANDOM_TOOLS_IMAGE_DIRECTORY` sur un stockage persistant en production. Le chemin `/images/<identifiant>.<extension>` est public sans jeton : toute personne possédant l'URL peut lire l'image.
+
+La limite binaire vaut 10 Mio par défaut (`RANDOM_TOOLS_MAX_IMAGE_BYTES`) et la limite JSON doit rester assez grande pour le surcoût base64 (`RANDOM_TOOLS_MAX_REQUEST_BYTES`, 16 Mio par défaut). Le serveur ne fournit actuellement ni suppression ni expiration automatique.
 
 ## API formateur TIA
 

@@ -24,6 +24,38 @@ function sendHttpJson(array $payload, int $status = 200): never
     exit;
 }
 
+function servePublicImage(string $requestPath): never
+{
+    if (preg_match('~^/images/([a-f0-9]{32})\.(gif|jpg|png|webp|avif)$~D', $requestPath, $matches) !== 1) {
+        http_response_code(404);
+        exit;
+    }
+    $directory = imageStorageDirectoryForHttp();
+    $path = $directory . DIRECTORY_SEPARATOR . $matches[1] . '.' . $matches[2];
+    if (!is_file($path) || !is_readable($path)) {
+        http_response_code(404);
+        exit;
+    }
+    $mediaTypes = ['gif' => 'image/gif', 'jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif'];
+    header('Content-Type: ' . $mediaTypes[$matches[2]]);
+    header('Content-Length: ' . filesize($path));
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('X-Content-Type-Options: nosniff');
+    readfile($path);
+    exit;
+}
+
+function imageStorageDirectoryForHttp(): string
+{
+    $configured = trim(envString('RANDOM_TOOLS_IMAGE_DIRECTORY'));
+    return $configured !== '' ? $configured : __DIR__ . '/storage/images';
+}
+
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && str_starts_with($requestPath, '/images/')) {
+    servePublicImage($requestPath);
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     sendHttpJson(jsonRpcError(null, -32600, 'Only POST is supported.'), 405);
@@ -50,7 +82,7 @@ if ($contentType !== 'application/json') {
     sendHttpJson(jsonRpcError(null, -32600, 'Content-Type must be application/json.'), 415);
 }
 
-$maxRequestBytes = envInt('RANDOM_TOOLS_MAX_REQUEST_BYTES', 262144, 1024, 2097152);
+$maxRequestBytes = envInt('RANDOM_TOOLS_MAX_REQUEST_BYTES', 16777216, 1024, 33554432);
 $contentLength = (int) ($headers['content-length'] ?? 0);
 if ($contentLength > $maxRequestBytes) {
     sendHttpJson(jsonRpcError(null, -32600, 'Request body is too large.'), 413);

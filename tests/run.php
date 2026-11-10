@@ -31,8 +31,12 @@ check(array_keys($registry) === [
     'getTiaPlanning',
     'getTiaSessions',
     'get_rules',
+    'listImages',
+    'uploadImage',
 ], 'registry order is deterministic');
-check(count(publicToolDefinitions($registry)) === 11, 'eleven tools are public');
+check(count(publicToolDefinitions($registry)) === 13, 'thirteen tools are public');
+check(publicToolDefinitions($registry)[10]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
+check(publicToolDefinitions($registry)[12]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
 
 $errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board' => '../g']);
 check($errors !== [], 'unsafe board is rejected');
@@ -50,6 +54,12 @@ $errors = validateArguments($registry['getTiaKitPiece']['inputSchema'], ['piece'
 check($errors !== [], 'unknown TIA kit piece is rejected');
 $errors = validateArguments($registry['getTiaModules']['inputSchema'], []);
 check($errors === [], 'empty arguments are accepted for a parameterless tool');
+$errors = validateArguments($registry['uploadImage']['inputSchema'], ['data' => 'abc']);
+check($errors !== [], 'too-short image data is rejected');
+$errors = validateArguments($registry['listImages']['inputSchema'], ['limit' => 25]);
+check($errors === [], 'valid image list arguments are accepted');
+$errors = validateArguments($registry['listImages']['inputSchema'], ['cursor' => '../image.png']);
+check($errors !== [], 'unsafe image list cursor is rejected');
 
 foreach ($registry as $name => $definition) {
     if ($name === 'get_rules') {
@@ -127,6 +137,20 @@ try {
     check(false, 'invalid calendar date should throw');
 } catch (InvalidArgumentException) {
     check(true, 'invalid TIA calendar date is rejected');
+}
+
+require_once __DIR__ . '/../tools/image/common.php';
+$onePixelPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true);
+check(is_string($onePixelPng), 'PNG fixture decodes');
+$decodedPng = decodeImageData('data:image/png;base64,' . base64_encode($onePixelPng), 1024);
+check(hash_equals(hash('sha256', $onePixelPng), hash('sha256', $decodedPng)), 'image bytes are preserved exactly');
+$imageType = detectImageType($decodedPng);
+check($imageType['mediaType'] === 'image/png' && $imageType['width'] === 1 && $imageType['height'] === 1, 'PNG signature and dimensions are detected');
+try {
+    decodeImageData('not-base64!', 1024);
+    check(false, 'invalid base64 should throw');
+} catch (InvalidArgumentException) {
+    check(true, 'invalid base64 is rejected');
 }
 
 fwrite(STDOUT, "OK: {$tests} checks passed." . PHP_EOL);

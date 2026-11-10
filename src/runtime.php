@@ -72,7 +72,7 @@ function publicToolDefinitions(array $registry): array
             'name' => $name,
             'description' => (string) ($definition['description'] ?? ''),
             'inputSchema' => $definition['inputSchema'] ?? ['type' => 'object'],
-            'annotations' => ['readOnlyHint' => true],
+            'annotations' => ['readOnlyHint' => ($definition['readOnly'] ?? true) === true],
         ];
     }
     return $tools;
@@ -186,7 +186,17 @@ function runToolProcess(array $definition, array $arguments): array
         throw new RuntimeException('Unable to start the configured tool process.');
     }
 
-    fwrite($pipes[0], json_encode($arguments, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    $encodedArguments = json_encode($arguments, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    $offset = 0;
+    while ($offset < strlen($encodedArguments)) {
+        $written = fwrite($pipes[0], substr($encodedArguments, $offset));
+        if ($written === false || $written === 0) {
+            fclose($pipes[0]);
+            proc_terminate($process);
+            throw new RuntimeException('Unable to send the complete input to the tool process.');
+        }
+        $offset += $written;
+    }
     fclose($pipes[0]);
     stream_set_blocking($pipes[1], false);
     stream_set_blocking($pipes[2], false);
