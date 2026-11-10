@@ -9,8 +9,6 @@
         "toolName": {
           "type": "string",
           "enum": [
-            "get4chanCatalog",
-            "get4chanPost",
             "getTiaIndex",
             "getTiaDossier",
             "getTiaCrm",
@@ -56,42 +54,6 @@
         "data": {"type": "string", "minLength": 4, "maxLength": 27962064}
       },
       "required": ["data"],
-      "additionalProperties": false
-    }
-  },
-  "get4chanCatalog": {
-    "title": "Lire un catalogue 4chan",
-    "openWorld": true,
-    "description": "Lit et réduit le catalogue public d'un board 4chan. OBLIGATOIRE : appeler get_rules('get4chanCatalog') avant la première utilisation.",
-    "file": "tools/4chan/get4chanCatalog.php",
-    "language": "php",
-    "rules": "tools/4chan/rules.md",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "board": {"type": "string", "pattern": "^[a-z0-9]{1,12}$"},
-        "limit": {"type": "integer", "minimum": 1, "maximum": 50},
-        "query": {"type": "string", "minLength": 1, "maxLength": 120}
-      },
-      "required": ["board"],
-      "additionalProperties": false
-    }
-  },
-  "get4chanPost": {
-    "title": "Lire un thread 4chan",
-    "openWorld": true,
-    "description": "Lit et réduit un thread public 4chan à partir de son identifiant. OBLIGATOIRE : appeler get_rules('get4chanPost') avant la première utilisation.",
-    "file": "tools/4chan/get4chanPost.php",
-    "language": "php",
-    "rules": "tools/4chan/rules.md",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "board": {"type": "string", "pattern": "^[a-z0-9]{1,12}$"},
-        "threadId": {"type": "integer", "minimum": 1},
-        "limit": {"type": "integer", "minimum": 1, "maximum": 100}
-      },
-      "required": ["board", "threadId"],
       "additionalProperties": false
     }
   },

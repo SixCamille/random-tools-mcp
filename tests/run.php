@@ -20,8 +20,6 @@ function check(bool $condition, string $message): void
 
 $registry = loadToolRegistry();
 check(array_keys($registry) === [
-    'get4chanCatalog',
-    'get4chanPost',
     'getTiaCrm',
     'getTiaDossier',
     'getTiaIndex',
@@ -37,11 +35,11 @@ check(array_keys($registry) === [
 $originalToken = getenv('RANDOM_TOOLS_TOKEN');
 putenv('RANDOM_TOOLS_TOKEN=');
 $publicTools = publicToolDefinitions($registry);
-check(count($publicTools) === 13, 'thirteen tools are public');
-check($publicTools[10]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
-check($publicTools[12]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
-check($publicTools[0]['title'] === 'Lire un catalogue 4chan', 'tools expose a human-readable title');
-check($publicTools[0]['annotations']['openWorldHint'] === true, '4chan tools declare open-world access');
+check(count($publicTools) === 11, 'eleven tools are public');
+check($publicTools[8]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
+check($publicTools[10]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
+check($publicTools[0]['title'] === "Lire le CRM d'un dossier TIA", 'tools expose a human-readable title');
+check($publicTools[0]['annotations']['openWorldHint'] === false, 'bounded TIA tools do not claim open-world access');
 check($publicTools[0]['securitySchemes'] === [['type' => 'noauth']], 'anonymous tools declare noauth');
 check($publicTools[0]['_meta']['securitySchemes'] === $publicTools[0]['securitySchemes'], 'security schemes include the compatibility mirror');
 putenv('RANDOM_TOOLS_TOKEN=test-token');
@@ -51,13 +49,6 @@ if ($originalToken === false) {
 } else {
     putenv('RANDOM_TOOLS_TOKEN=' . $originalToken);
 }
-
-$errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board' => '../g']);
-check($errors !== [], 'unsafe board is rejected');
-$errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board' => 'g', 'extra' => true]);
-check($errors !== [], 'unknown argument is rejected');
-$errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board' => 'g', 'limit' => 2]);
-check($errors === [], 'valid catalog arguments are accepted');
 
 $validUuid = '123e4567-e89b-42d3-a456-426614174000';
 $errors = validateArguments($registry['getTiaDossier']['inputSchema'], ['dossierId' => '../secret']);
@@ -82,9 +73,9 @@ foreach ($registry as $name => $definition) {
     check(str_contains($definition['description'], "get_rules('{$name}')"), "{$name} requires get_rules");
 }
 
-$rules = callRegisteredTool('get_rules', ['toolName' => 'get4chanCatalog'], $registry);
+$rules = callRegisteredTool('get_rules', ['toolName' => 'getTiaPlanning'], $registry);
 check($rules['isError'] === false, 'get_rules succeeds');
-check(str_contains($rules['structuredContent']['rules'], 'Règles des outils 4chan'), 'get_rules returns configured Markdown');
+check(str_contains($rules['structuredContent']['rules'], 'Règles des outils TIA'), 'get_rules returns configured Markdown');
 
 $modernHeaders = [
     'mcp-protocol-version' => RANDOM_TOOLS_MODERN_PROTOCOL,
@@ -128,7 +119,7 @@ $invalidTool = dispatchJsonRpc([
     'jsonrpc' => '2.0',
     'id' => 4,
     'method' => 'tools/call',
-    'params' => ['name' => 'get4chanCatalog', 'arguments' => ['board' => '../g']],
+    'params' => ['name' => 'getTiaDossier', 'arguments' => ['dossierId' => '../secret']],
 ]);
 check($invalidTool['result']['isError'] === true, 'tool validation is returned as a tool error');
 
