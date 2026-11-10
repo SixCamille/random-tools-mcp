@@ -34,9 +34,23 @@ check(array_keys($registry) === [
     'listImages',
     'uploadImage',
 ], 'registry order is deterministic');
-check(count(publicToolDefinitions($registry)) === 13, 'thirteen tools are public');
-check(publicToolDefinitions($registry)[10]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
-check(publicToolDefinitions($registry)[12]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
+$originalToken = getenv('RANDOM_TOOLS_TOKEN');
+putenv('RANDOM_TOOLS_TOKEN=');
+$publicTools = publicToolDefinitions($registry);
+check(count($publicTools) === 13, 'thirteen tools are public');
+check($publicTools[10]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
+check($publicTools[12]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
+check($publicTools[0]['title'] === 'Lire un catalogue 4chan', 'tools expose a human-readable title');
+check($publicTools[0]['annotations']['openWorldHint'] === true, '4chan tools declare open-world access');
+check($publicTools[0]['securitySchemes'] === [['type' => 'noauth']], 'anonymous tools declare noauth');
+check($publicTools[0]['_meta']['securitySchemes'] === $publicTools[0]['securitySchemes'], 'security schemes include the compatibility mirror');
+putenv('RANDOM_TOOLS_TOKEN=test-token');
+check(!isset(publicToolDefinitions($registry)[0]['securitySchemes']), 'token-protected tools do not claim anonymous access');
+if ($originalToken === false) {
+    putenv('RANDOM_TOOLS_TOKEN');
+} else {
+    putenv('RANDOM_TOOLS_TOKEN=' . $originalToken);
+}
 
 $errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['board' => '../g']);
 check($errors !== [], 'unsafe board is rejected');

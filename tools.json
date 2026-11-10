@@ -1,5 +1,6 @@
 {
   "get_rules": {
+    "title": "Lire les règles d'un outil",
     "description": "Retourne les règles détaillées d'un outil. OBLIGATOIRE : appeler get_rules('nomOutil') avant la première utilisation de chaque outil métier dans une conversation.",
     "handler": "internal:get_rules",
     "inputSchema": {
@@ -28,6 +29,7 @@
     }
   },
   "listImages": {
+    "title": "Lister les images hébergées",
     "description": "Liste de façon paginée les images stockées et leurs URL publiques. OBLIGATOIRE : appeler get_rules('listImages') avant la première utilisation.",
     "file": "tools/image/listImages.php",
     "language": "php",
@@ -42,6 +44,7 @@
     }
   },
   "uploadImage": {
+    "title": "Héberger une image",
     "description": "Héberge les octets originaux d'une image et retourne son URL publique sans redimensionnement ni réencodage. OBLIGATOIRE : appeler get_rules('uploadImage') avant la première utilisation.",
     "file": "tools/image/uploadImage.php",
     "language": "php",
@@ -57,6 +60,8 @@
     }
   },
   "get4chanCatalog": {
+    "title": "Lire un catalogue 4chan",
+    "openWorld": true,
     "description": "Lit et réduit le catalogue public d'un board 4chan. OBLIGATOIRE : appeler get_rules('get4chanCatalog') avant la première utilisation.",
     "file": "tools/4chan/get4chanCatalog.php",
     "language": "php",
@@ -73,6 +78,8 @@
     }
   },
   "get4chanPost": {
+    "title": "Lire un thread 4chan",
+    "openWorld": true,
     "description": "Lit et réduit un thread public 4chan à partir de son identifiant. OBLIGATOIRE : appeler get_rules('get4chanPost') avant la première utilisation.",
     "file": "tools/4chan/get4chanPost.php",
     "language": "php",
@@ -89,6 +96,7 @@
     }
   },
   "getTiaIndex": {
+    "title": "Lister les dossiers TIA",
     "description": "Liste les dossiers et apprenants assignés au formateur TIA. OBLIGATOIRE : appeler get_rules('getTiaIndex') avant la première utilisation.",
     "file": "tools/tia/getTiaIndex.php",
     "language": "php",
@@ -103,6 +111,7 @@
     }
   },
   "getTiaDossier": {
+    "title": "Lire un dossier TIA",
     "description": "Lit le briefing, le programme, les progressions et les sessions d'un dossier TIA assigné. OBLIGATOIRE : appeler get_rules('getTiaDossier') avant la première utilisation.",
     "file": "tools/tia/getTiaDossier.php",
     "language": "php",
@@ -117,6 +126,7 @@
     }
   },
   "getTiaCrm": {
+    "title": "Lire le CRM d'un dossier TIA",
     "description": "Lit les appels de vente et messages CRM associés à un dossier TIA assigné. OBLIGATOIRE : appeler get_rules('getTiaCrm') avant la première utilisation.",
     "file": "tools/tia/getTiaCrm.php",
     "language": "php",
@@ -133,6 +143,7 @@
     }
   },
   "getTiaSessions": {
+    "title": "Lister les séances TIA",
     "description": "Lit les séances enregistrées et comptes-rendus d'un dossier TIA assigné. OBLIGATOIRE : appeler get_rules('getTiaSessions') avant la première utilisation.",
     "file": "tools/tia/getTiaSessions.php",
     "language": "php",
@@ -149,6 +160,7 @@
     }
   },
   "getTiaPlanning": {
+    "title": "Lire le planning TIA",
     "description": "Lit le planning paginé du formateur TIA à partir d'une date facultative. OBLIGATOIRE : appeler get_rules('getTiaPlanning') avant la première utilisation.",
     "file": "tools/tia/getTiaPlanning.php",
     "language": "php",
@@ -164,6 +176,7 @@
     }
   },
   "getTiaModules": {
+    "title": "Lister les modules TIA",
     "description": "Liste la bibliothèque des modules e-learning TIA. OBLIGATOIRE : appeler get_rules('getTiaModules') avant la première utilisation.",
     "file": "tools/tia/getTiaModules.php",
     "language": "php",
@@ -175,6 +188,7 @@
     }
   },
   "getTiaModule": {
+    "title": "Lire un module TIA",
     "description": "Lit les leçons, transcripts et guides d'un module e-learning TIA. OBLIGATOIRE : appeler get_rules('getTiaModule') avant la première utilisation.",
     "file": "tools/tia/getTiaModule.php",
     "language": "php",
@@ -189,6 +203,7 @@
     }
   },
   "getTiaKitPiece": {
+    "title": "Lire une ressource du kit TIA",
     "description": "Récupère une pièce explicitement autorisée du kit de génération de slides TIA. OBLIGATOIRE : appeler get_rules('getTiaKitPiece') avant la première utilisation.",
     "file": "tools/tia/getTiaKitPiece.php",
     "language": "php",

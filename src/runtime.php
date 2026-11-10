@@ -67,13 +67,26 @@ function loadToolRegistry(): array
 function publicToolDefinitions(array $registry): array
 {
     $tools = [];
+    $anonymous = envString('RANDOM_TOOLS_TOKEN') === '';
     foreach ($registry as $name => $definition) {
-        $tools[] = [
+        $title = trim((string) ($definition['title'] ?? $name));
+        $tool = [
             'name' => $name,
+            'title' => $title,
             'description' => (string) ($definition['description'] ?? ''),
             'inputSchema' => $definition['inputSchema'] ?? ['type' => 'object'],
-            'annotations' => ['readOnlyHint' => ($definition['readOnly'] ?? true) === true],
+            'annotations' => [
+                'title' => $title,
+                'readOnlyHint' => ($definition['readOnly'] ?? true) === true,
+                'destructiveHint' => ($definition['destructive'] ?? false) === true,
+                'openWorldHint' => ($definition['openWorld'] ?? false) === true,
+            ],
         ];
+        if ($anonymous) {
+            $tool['securitySchemes'] = [['type' => 'noauth']];
+            $tool['_meta'] = ['securitySchemes' => $tool['securitySchemes']];
+        }
+        $tools[] = $tool;
     }
     return $tools;
 }

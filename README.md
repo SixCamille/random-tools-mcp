@@ -58,4 +58,4 @@ Les outils TIA sont isolés sous `tools/tia/`. Ils utilisent une base HTTPS fix�
 
 ## Authentification
 
-Si `RANDOM_TOOLS_TOKEN` est défini, chaque requête doit porter `Authorization: Bearer <token>`. En production, placer le serveur derrière HTTPS, définir un secret long et limiter les origines de navigateur autorisées.
+Si `RANDOM_TOOLS_TOKEN` est défini, chaque requête doit porter `Authorization: Bearer <token>`. Lorsqu'il est vide, les définitions publiques des outils déclarent explicitement `noauth`, y compris le miroir de compatibilité `_meta.securitySchemes` attendu par les clients Plugin. En production, placer le serveur derrière HTTPS, définir un secret long et limiter les origines de navigateur autorisées, ou garder l'endpoint sur loopback derrière un Secure MCP Tunnel.
