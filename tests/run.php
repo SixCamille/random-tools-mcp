@@ -49,6 +49,12 @@ if ($originalToken === false) {
 } else {
     putenv('RANDOM_TOOLS_TOKEN=' . $originalToken);
 }
+check(requestHasValidToken([], [], '') === true, 'empty configured token disables authentication');
+check(requestHasValidToken(['authorization' => 'Bearer test-token'], [], 'test-token') === true, 'valid bearer token is accepted');
+check(requestHasValidToken([], ['token' => 'test-token'], 'test-token') === true, 'valid URL token is accepted');
+check(requestHasValidToken([], ['token' => ['test-token']], 'test-token') === false, 'non-string URL token is rejected');
+check(requestHasValidToken([], ['token' => 'wrong-token'], 'test-token') === false, 'invalid URL token is rejected');
+check(requestHasValidToken([], [], 'test-token') === false, 'missing token is rejected');
 
 $validUuid = '123e4567-e89b-42d3-a456-426614174000';
 $errors = validateArguments($registry['getTiaDossier']['inputSchema'], ['dossierId' => '../secret']);

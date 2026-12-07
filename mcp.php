@@ -69,12 +69,9 @@ if ($origin !== '' && !in_array($origin, $allowedOrigins, true)) {
 }
 
 $token = envString('RANDOM_TOOLS_TOKEN');
-if ($token !== '') {
-    $authorization = $headers['authorization'] ?? '';
-    if (!str_starts_with($authorization, 'Bearer ') || !hash_equals($token, substr($authorization, 7))) {
-        header('WWW-Authenticate: Bearer');
-        sendHttpJson(jsonRpcError(null, -32001, 'Unauthorized'), 401);
-    }
+if (!requestHasValidToken($headers, $_GET, $token)) {
+    header('WWW-Authenticate: Bearer');
+    sendHttpJson(jsonRpcError(null, -32001, 'Unauthorized'), 401);
 }
 
 $contentType = strtolower(explode(';', $headers['content-type'] ?? '')[0]);

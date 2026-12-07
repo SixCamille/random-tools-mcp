@@ -47,6 +47,21 @@ function envInt(string $name, int $default, int $minimum, int $maximum): int
     return max($minimum, min($maximum, $value));
 }
 
+function requestHasValidToken(array $headers, array $query, string $configuredToken): bool
+{
+    if ($configuredToken === '') {
+        return true;
+    }
+
+    $authorization = (string) ($headers['authorization'] ?? '');
+    if (str_starts_with($authorization, 'Bearer ') && hash_equals($configuredToken, substr($authorization, 7))) {
+        return true;
+    }
+
+    $queryToken = $query['token'] ?? '';
+    return is_string($queryToken) && hash_equals($configuredToken, $queryToken);
+}
+
 function loadToolRegistry(): array
 {
     $path = RANDOM_TOOLS_ROOT . '/tools.json';
