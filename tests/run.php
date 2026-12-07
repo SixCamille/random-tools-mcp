@@ -46,6 +46,9 @@ check($publicTools[0]['securitySchemes'] === [['type' => 'noauth']], 'anonymous 
 check($publicTools[0]['_meta']['securitySchemes'] === $publicTools[0]['securitySchemes'], 'security schemes include the compatibility mirror');
 putenv('RANDOM_TOOLS_TOKEN=test-token');
 check(!isset(publicToolDefinitions($registry)[0]['securitySchemes']), 'token-protected tools do not claim anonymous access');
+putenv('RANDOM_TOOLS_ALLOW_URL_TOKEN=1');
+check(publicToolDefinitions($registry)[0]['securitySchemes'] === [['type' => 'noauth']], 'URL-token tools declare client-side noauth');
+putenv('RANDOM_TOOLS_ALLOW_URL_TOKEN=0');
 if ($originalToken === false) {
     putenv('RANDOM_TOOLS_TOKEN');
 } else {
@@ -53,10 +56,14 @@ if ($originalToken === false) {
 }
 check(requestHasValidToken([], [], '') === true, 'empty configured token disables authentication');
 check(requestHasValidToken(['authorization' => 'Bearer test-token'], [], 'test-token') === true, 'valid bearer token is accepted');
-check(requestHasValidToken([], ['token' => 'test-token'], 'test-token') === true, 'valid URL token is accepted');
-check(requestHasValidToken([], ['token' => ['test-token']], 'test-token') === false, 'non-string URL token is rejected');
-check(requestHasValidToken([], ['token' => 'wrong-token'], 'test-token') === false, 'invalid URL token is rejected');
+check(requestHasValidToken([], ['token' => 'test-token'], 'test-token', '', true) === true, 'valid query token is accepted when URL auth is enabled');
+check(requestHasValidToken([], [], str_repeat('a', 64), str_repeat('a', 64), true) === true, 'valid path token is accepted when URL auth is enabled');
+check(requestHasValidToken([], ['token' => 'test-token'], 'test-token') === false, 'URL token is rejected when URL auth is disabled');
+check(requestHasValidToken([], ['token' => ['test-token']], 'test-token', '', true) === false, 'non-string URL token is rejected');
+check(requestHasValidToken([], ['token' => 'wrong-token'], 'test-token', '', true) === false, 'invalid URL token is rejected');
 check(requestHasValidToken([], [], 'test-token') === false, 'missing token is rejected');
+check(tokenFromMcpRequestPath('/' . str_repeat('a', 64) . '/mcp') === str_repeat('a', 64), 'path token is extracted from MCP URL');
+check(tokenFromMcpRequestPath('/not-a-token/mcp') === '', 'invalid path token is rejected');
 
 $errors = validateArguments($registry['getCommunityCatalog']['inputSchema'], ['section' => '../g']);
 check($errors !== [], 'unsafe community section is rejected');

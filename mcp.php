@@ -69,7 +69,8 @@ if ($origin !== '' && !in_array($origin, $allowedOrigins, true)) {
 }
 
 $token = envString('RANDOM_TOOLS_TOKEN');
-if (!requestHasValidToken($headers, $_GET, $token)) {
+$allowUrlToken = envString('RANDOM_TOOLS_ALLOW_URL_TOKEN') === '1';
+if (!requestHasValidToken($headers, $_GET, $token, tokenFromMcpRequestPath($requestPath), $allowUrlToken)) {
     header('WWW-Authenticate: Bearer');
     sendHttpJson(jsonRpcError(null, -32001, 'Unauthorized'), 401);
 }

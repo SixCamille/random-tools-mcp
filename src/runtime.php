@@ -47,7 +47,13 @@ function envInt(string $name, int $default, int $minimum, int $maximum): int
     return max($minimum, min($maximum, $value));
 }
 
-function requestHasValidToken(array $headers, array $query, string $configuredToken): bool
+function requestHasValidToken(
+    array $headers,
+    array $query,
+    string $configuredToken,
+    string $pathToken = '',
+    bool $allowUrlToken = false
+): bool
 {
     if ($configuredToken === '') {
         return true;
@@ -58,8 +64,24 @@ function requestHasValidToken(array $headers, array $query, string $configuredTo
         return true;
     }
 
+    if (!$allowUrlToken) {
+        return false;
+    }
+
+    if ($pathToken !== '' && hash_equals($configuredToken, $pathToken)) {
+        return true;
+    }
+
     $queryToken = $query['token'] ?? '';
     return is_string($queryToken) && hash_equals($configuredToken, $queryToken);
+}
+
+function tokenFromMcpRequestPath(string $requestPath): string
+{
+    if (preg_match('~^/([a-f0-9]{64})/mcp/?$~D', $requestPath, $matches) !== 1) {
+        return '';
+    }
+    return $matches[1];
 }
 
 function loadToolRegistry(): array
@@ -82,7 +104,7 @@ function loadToolRegistry(): array
 function publicToolDefinitions(array $registry): array
 {
     $tools = [];
-    $anonymous = envString('RANDOM_TOOLS_TOKEN') === '';
+    $anonymous = envString('RANDOM_TOOLS_TOKEN') === '' || envString('RANDOM_TOOLS_ALLOW_URL_TOKEN') === '1';
     foreach ($registry as $name => $definition) {
         $title = trim((string) ($definition['title'] ?? $name));
         $tool = [
