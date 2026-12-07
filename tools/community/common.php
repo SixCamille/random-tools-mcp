@@ -16,7 +16,7 @@ function readToolInput(): array
     return $data;
 }
 
-function clean4chanText(mixed $value, int $maximumLength = 500): string
+function cleanCommunityText(mixed $value, int $maximumLength = 500): string
 {
     if (!is_string($value)) {
         return '';
@@ -33,11 +33,11 @@ function clean4chanText(mixed $value, int $maximumLength = 500): string
     return $text;
 }
 
-function fetch4chanJson(string $url): array
+function fetchCommunityJson(string $url): array
 {
     $allowedPattern = '~^https://a\.4cdn\.org/[a-z0-9]{1,12}/(?:catalog\.json|thread/[1-9][0-9]*\.json)$~D';
     if (preg_match($allowedPattern, $url) !== 1) {
-        throw new InvalidArgumentException('Refused non-allowlisted 4chan API URL.');
+        throw new InvalidArgumentException('Refused non-allowlisted community source URL.');
     }
 
     $handle = curl_init($url);
@@ -59,18 +59,18 @@ function fetch4chanJson(string $url): array
     curl_close($handle);
 
     if (!is_string($body)) {
-        throw new RuntimeException('4chan API request failed: ' . ($error ?: 'unknown transport error'));
+        throw new RuntimeException('Community source request failed: ' . ($error ?: 'unknown transport error'));
     }
     if ($status !== 200) {
-        throw new RuntimeException("4chan API returned HTTP {$status}.");
+        throw new RuntimeException("Community source returned HTTP {$status}.");
     }
     if (strlen($body) > 8 * 1024 * 1024) {
-        throw new RuntimeException('4chan API response exceeded 8 MiB.');
+        throw new RuntimeException('Community source response exceeded 8 MiB.');
     }
 
     $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
     if (!is_array($data)) {
-        throw new RuntimeException('4chan API returned an unexpected payload.');
+        throw new RuntimeException('Community source returned an unexpected payload.');
     }
     return $data;
 }

@@ -20,6 +20,8 @@ function check(bool $condition, string $message): void
 
 $registry = loadToolRegistry();
 check(array_keys($registry) === [
+    'getCommunityCatalog',
+    'getCommunityDiscussion',
     'getTiaCrm',
     'getTiaDossier',
     'getTiaIndex',
@@ -35,11 +37,11 @@ check(array_keys($registry) === [
 $originalToken = getenv('RANDOM_TOOLS_TOKEN');
 putenv('RANDOM_TOOLS_TOKEN=');
 $publicTools = publicToolDefinitions($registry);
-check(count($publicTools) === 11, 'eleven tools are public');
-check($publicTools[8]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
-check($publicTools[10]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
-check($publicTools[0]['title'] === "Lire le CRM d'un dossier TIA", 'tools expose a human-readable title');
-check($publicTools[0]['annotations']['openWorldHint'] === false, 'bounded TIA tools do not claim open-world access');
+check(count($publicTools) === 13, 'thirteen tools are public');
+check($publicTools[10]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
+check($publicTools[12]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
+check($publicTools[0]['title'] === 'Parcourir la communauté', 'tools expose a human-readable title');
+check($publicTools[0]['annotations']['openWorldHint'] === true, 'community tools declare open-world access');
 check($publicTools[0]['securitySchemes'] === [['type' => 'noauth']], 'anonymous tools declare noauth');
 check($publicTools[0]['_meta']['securitySchemes'] === $publicTools[0]['securitySchemes'], 'security schemes include the compatibility mirror');
 putenv('RANDOM_TOOLS_TOKEN=test-token');
@@ -55,6 +57,13 @@ check(requestHasValidToken([], ['token' => 'test-token'], 'test-token') === true
 check(requestHasValidToken([], ['token' => ['test-token']], 'test-token') === false, 'non-string URL token is rejected');
 check(requestHasValidToken([], ['token' => 'wrong-token'], 'test-token') === false, 'invalid URL token is rejected');
 check(requestHasValidToken([], [], 'test-token') === false, 'missing token is rejected');
+
+$errors = validateArguments($registry['getCommunityCatalog']['inputSchema'], ['section' => '../g']);
+check($errors !== [], 'unsafe community section is rejected');
+$errors = validateArguments($registry['getCommunityCatalog']['inputSchema'], ['section' => 'g', 'limit' => 2]);
+check($errors === [], 'valid community catalog arguments are accepted');
+$errors = validateArguments($registry['getCommunityDiscussion']['inputSchema'], ['section' => 'g', 'discussionId' => 123]);
+check($errors === [], 'valid community discussion arguments are accepted');
 
 $validUuid = '123e4567-e89b-42d3-a456-426614174000';
 $errors = validateArguments($registry['getTiaDossier']['inputSchema'], ['dossierId' => '../secret']);
@@ -82,6 +91,13 @@ foreach ($registry as $name => $definition) {
 $rules = callRegisteredTool('get_rules', ['toolName' => 'getTiaPlanning'], $registry);
 check($rules['isError'] === false, 'get_rules succeeds');
 check(str_contains($rules['structuredContent']['rules'], 'Règles des outils TIA'), 'get_rules returns configured Markdown');
+$communityRules = callRegisteredTool('get_rules', ['toolName' => 'getCommunityCatalog'], $registry);
+$publicCommunityContract = json_encode([
+    publicToolDefinitions($registry)[0],
+    publicToolDefinitions($registry)[1],
+    $communityRules['structuredContent']['rules'] ?? '',
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+check(preg_match('/4chan|4cdn/i', $publicCommunityContract) !== 1, 'public community contract does not reveal the upstream source');
 
 $modernHeaders = [
     'mcp-protocol-version' => RANDOM_TOOLS_MODERN_PROTOCOL,
@@ -129,8 +145,8 @@ $invalidTool = dispatchJsonRpc([
 ]);
 check($invalidTool['result']['isError'] === true, 'tool validation is returned as a tool error');
 
-require_once __DIR__ . '/../tools/4chan/common.php';
-check(clean4chanText('<b>Hello</b><br>world') === "Hello\nworld", '4chan HTML is normalized');
+require_once __DIR__ . '/../tools/community/common.php';
+check(cleanCommunityText('<b>Hello</b><br>world') === "Hello\nworld", 'community HTML is normalized');
 
 require_once __DIR__ . '/../tools/tia/common.php';
 $url = tiaBuildUrl('/planning', ['depuis' => '2026-11-01', 'cursor' => 'a b']);

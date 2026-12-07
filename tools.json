@@ -9,6 +9,8 @@
         "toolName": {
           "type": "string",
           "enum": [
+            "getCommunityCatalog",
+            "getCommunityDiscussion",
             "getTiaIndex",
             "getTiaDossier",
             "getTiaCrm",
@@ -23,6 +25,42 @@
         }
       },
       "required": ["toolName"],
+      "additionalProperties": false
+    }
+  },
+  "getCommunityCatalog": {
+    "title": "Parcourir la communauté",
+    "description": "Recherche et liste une sélection bornée de discussions publiques d'une section de la communauté. OBLIGATOIRE : appeler get_rules('getCommunityCatalog') avant la première utilisation.",
+    "file": "tools/community/getCommunityCatalog.php",
+    "language": "php",
+    "rules": "tools/community/rules.md",
+    "openWorld": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "section": {"type": "string", "pattern": "^[a-z0-9]{1,12}$"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+        "query": {"type": "string", "minLength": 1, "maxLength": 120}
+      },
+      "required": ["section"],
+      "additionalProperties": false
+    }
+  },
+  "getCommunityDiscussion": {
+    "title": "Lire une discussion de la communauté",
+    "description": "Lit une discussion publique de la communauté et renvoie une liste bornée de messages normalisés. OBLIGATOIRE : appeler get_rules('getCommunityDiscussion') avant la première utilisation.",
+    "file": "tools/community/getCommunityDiscussion.php",
+    "language": "php",
+    "rules": "tools/community/rules.md",
+    "openWorld": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "section": {"type": "string", "pattern": "^[a-z0-9]{1,12}$"},
+        "discussionId": {"type": "integer", "minimum": 1},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100}
+      },
+      "required": ["section", "discussionId"],
       "additionalProperties": false
     }
   },
