@@ -183,7 +183,6 @@
     "rules": "tools/tia/rules.md",
     "inputSchema": {
       "type": "object",
-      "properties": {},
       "additionalProperties": false
     }
   },

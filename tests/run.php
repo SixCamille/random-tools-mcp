@@ -35,9 +35,13 @@ check(array_keys($registry) === [
     'uploadImage',
 ], 'registry order is deterministic');
 $originalToken = getenv('RANDOM_TOOLS_TOKEN');
+$originalAllowUrlToken = getenv('RANDOM_TOOLS_ALLOW_URL_TOKEN');
 putenv('RANDOM_TOOLS_TOKEN=');
+putenv('RANDOM_TOOLS_ALLOW_URL_TOKEN=0');
 $publicTools = publicToolDefinitions($registry);
 check(count($publicTools) === 13, 'thirteen tools are public');
+$encodedPublicTools = json_encode($publicTools, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+check(!str_contains($encodedPublicTools, '"properties":[]'), 'public tool schemas do not serialize empty properties as arrays');
 check($publicTools[10]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
 check($publicTools[12]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
 check($publicTools[0]['title'] === 'Parcourir la communauté', 'tools expose a human-readable title');
@@ -53,6 +57,11 @@ if ($originalToken === false) {
     putenv('RANDOM_TOOLS_TOKEN');
 } else {
     putenv('RANDOM_TOOLS_TOKEN=' . $originalToken);
+}
+if ($originalAllowUrlToken === false) {
+    putenv('RANDOM_TOOLS_ALLOW_URL_TOKEN');
+} else {
+    putenv('RANDOM_TOOLS_ALLOW_URL_TOKEN=' . $originalAllowUrlToken);
 }
 check(requestHasValidToken([], [], '') === true, 'empty configured token disables authentication');
 check(requestHasValidToken(['authorization' => 'Bearer test-token'], [], 'test-token') === true, 'valid bearer token is accepted');
