@@ -9,8 +9,8 @@
         "toolName": {
           "type": "string",
           "enum": [
-            "getCommunityCatalog",
-            "getCommunityDiscussion",
+            "get4chanCatalog",
+            "get4chanDiscussion",
             "getTiaIndex",
             "getTiaDossier",
             "getTiaCrm",
@@ -28,9 +28,9 @@
       "additionalProperties": false
     }
   },
-  "getCommunityCatalog": {
-    "title": "Parcourir la communauté",
-    "description": "Recherche et liste une sélection bornée de discussions publiques d'une section de la communauté. OBLIGATOIRE : appeler get_rules('getCommunityCatalog') avant la première utilisation.",
+  "get4chanCatalog": {
+    "title": "Parcourir 4chan",
+    "description": "Recherche et liste une sélection bornée de fils publics d'un board 4chan. OBLIGATOIRE : appeler get_rules('get4chanCatalog') avant la première utilisation.",
     "file": "tools/community/getCommunityCatalog.php",
     "language": "php",
     "rules": "tools/community/rules.md",
@@ -46,9 +46,9 @@
       "additionalProperties": false
     }
   },
-  "getCommunityDiscussion": {
-    "title": "Lire une discussion de la communauté",
-    "description": "Lit une discussion publique de la communauté et renvoie une liste bornée de messages normalisés. OBLIGATOIRE : appeler get_rules('getCommunityDiscussion') avant la première utilisation.",
+  "get4chanDiscussion": {
+    "title": "Lire un fil 4chan",
+    "description": "Lit un fil public 4chan et renvoie une liste bornée de messages normalisés. OBLIGATOIRE : appeler get_rules('get4chanDiscussion') avant la première utilisation.",
     "file": "tools/community/getCommunityDiscussion.php",
     "language": "php",
     "rules": "tools/community/rules.md",

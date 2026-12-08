@@ -20,8 +20,8 @@ function check(bool $condition, string $message): void
 
 $registry = loadToolRegistry();
 check(array_keys($registry) === [
-    'getCommunityCatalog',
-    'getCommunityDiscussion',
+    'get4chanCatalog',
+    'get4chanDiscussion',
     'getTiaCrm',
     'getTiaDossier',
     'getTiaIndex',
@@ -44,8 +44,8 @@ $encodedPublicTools = json_encode($publicTools, JSON_UNESCAPED_SLASHES | JSON_UN
 check(!str_contains($encodedPublicTools, '"properties":[]'), 'public tool schemas do not serialize empty properties as arrays');
 check($publicTools[10]['annotations']['readOnlyHint'] === true, 'get_rules is read-only');
 check($publicTools[12]['annotations']['readOnlyHint'] === false, 'uploadImage is declared mutating');
-check($publicTools[0]['title'] === 'Parcourir la communauté', 'tools expose a human-readable title');
-check($publicTools[0]['annotations']['openWorldHint'] === true, 'community tools declare open-world access');
+check($publicTools[0]['title'] === 'Parcourir 4chan', 'tools expose a human-readable title');
+check($publicTools[0]['annotations']['openWorldHint'] === true, '4chan tools declare open-world access');
 check($publicTools[0]['securitySchemes'] === [['type' => 'noauth']], 'anonymous tools declare noauth');
 check($publicTools[0]['_meta']['securitySchemes'] === $publicTools[0]['securitySchemes'], 'security schemes include the compatibility mirror');
 putenv('RANDOM_TOOLS_TOKEN=test-token');
@@ -74,12 +74,12 @@ check(requestHasValidToken([], [], 'test-token') === false, 'missing token is re
 check(tokenFromMcpRequestPath('/' . str_repeat('a', 64) . '/mcp') === str_repeat('a', 64), 'path token is extracted from MCP URL');
 check(tokenFromMcpRequestPath('/not-a-token/mcp') === '', 'invalid path token is rejected');
 
-$errors = validateArguments($registry['getCommunityCatalog']['inputSchema'], ['section' => '../g']);
-check($errors !== [], 'unsafe community section is rejected');
-$errors = validateArguments($registry['getCommunityCatalog']['inputSchema'], ['section' => 'g', 'limit' => 2]);
-check($errors === [], 'valid community catalog arguments are accepted');
-$errors = validateArguments($registry['getCommunityDiscussion']['inputSchema'], ['section' => 'g', 'discussionId' => 123]);
-check($errors === [], 'valid community discussion arguments are accepted');
+$errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['section' => '../g']);
+check($errors !== [], 'unsafe 4chan section is rejected');
+$errors = validateArguments($registry['get4chanCatalog']['inputSchema'], ['section' => 'g', 'limit' => 2]);
+check($errors === [], 'valid 4chan catalog arguments are accepted');
+$errors = validateArguments($registry['get4chanDiscussion']['inputSchema'], ['section' => 'g', 'discussionId' => 123]);
+check($errors === [], 'valid 4chan discussion arguments are accepted');
 
 $validUuid = '123e4567-e89b-42d3-a456-426614174000';
 $errors = validateArguments($registry['getTiaDossier']['inputSchema'], ['dossierId' => '../secret']);
@@ -107,13 +107,13 @@ foreach ($registry as $name => $definition) {
 $rules = callRegisteredTool('get_rules', ['toolName' => 'getTiaPlanning'], $registry);
 check($rules['isError'] === false, 'get_rules succeeds');
 check(str_contains($rules['structuredContent']['rules'], 'Règles des outils TIA'), 'get_rules returns configured Markdown');
-$communityRules = callRegisteredTool('get_rules', ['toolName' => 'getCommunityCatalog'], $registry);
-$publicCommunityContract = json_encode([
+$fourChanRules = callRegisteredTool('get_rules', ['toolName' => 'get4chanCatalog'], $registry);
+$publicFourChanContract = json_encode([
     publicToolDefinitions($registry)[0],
     publicToolDefinitions($registry)[1],
-    $communityRules['structuredContent']['rules'] ?? '',
+    $fourChanRules['structuredContent']['rules'] ?? '',
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-check(preg_match('/4chan|4cdn/i', $publicCommunityContract) !== 1, 'public community contract does not reveal the upstream source');
+check(str_contains($publicFourChanContract, '4chan'), 'public 4chan contract identifies its source');
 
 $modernHeaders = [
     'mcp-protocol-version' => RANDOM_TOOLS_MODERN_PROTOCOL,

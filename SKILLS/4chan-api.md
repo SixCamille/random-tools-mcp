@@ -2,7 +2,7 @@
 
 ## Quand l'utiliser
 
-Pour `getCommunityCatalog`, `getCommunityDiscussion` et les fichiers de `tools/community/`.
+Pour `get4chanCatalog`, `get4chanDiscussion` et les fichiers de `tools/community/`.
 
 ## Objectif
 

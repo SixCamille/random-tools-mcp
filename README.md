@@ -1,6 +1,6 @@
 # Random Tools MCP
 
-Serveur MCP minimaliste en PHP natif pour exposer des micro-outils autonomes écrits en PHP, Python ou Node.js. Le dépôt fournit un registre déclaratif, un dispatcher sans shell arbitraire, des règles chargées à la demande, des outils de consultation d'une communauté publique, des outils de lecture de l'API formateur TIA et un hébergeur d'images originales.
+Serveur MCP minimaliste en PHP natif pour exposer des micro-outils autonomes écrits en PHP, Python ou Node.js. Le dépôt fournit un registre déclaratif, un dispatcher sans shell arbitraire, des règles chargées à la demande, des outils de consultation de 4chan, des outils de lecture de l'API formateur TIA et un hébergeur d'images originales.
 
 ## Prérequis
 

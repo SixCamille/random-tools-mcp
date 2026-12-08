@@ -19,7 +19,7 @@ Construire un serveur MCP PHP natif et minimaliste qui expose des micro-outils a
 2. Charger uniquement les fiches pertinentes dans `SKILLS/` :
    - `SKILLS/mcp-protocol.md` pour le transport et JSON-RPC;
    - `SKILLS/tool-development.md` pour ajouter ou modifier un outil;
-   - `SKILLS/4chan-api.md` pour les outils Communauté et leur source technique.
+   - `SKILLS/4chan-api.md` pour les outils 4chan et leur source technique.
 3. Vérifier `git status` et préserver les changements hors sujet.
 
 ## Commandes réelles
